@@ -49,6 +49,13 @@ main{max-width:520px;margin:0 auto;padding:28px 20px 36px}
 .open span{color:var(--blue)}
 .note{margin:6px 0 0;text-align:center;font-size:12.5px;line-height:1.4;color:var(--mute);text-wrap:balance}
 footer{text-align:center;font-size:11.5px;line-height:1.4;color:var(--mute);margin:4px 0 0;opacity:.85}
+.done.info{background:#eaf2fb;color:#0b3f78}
+@media(prefers-color-scheme:dark){.done.info{background:#14294a;color:#cfe2ff}}
+#already .sub{margin:12px 0 4px}
+details{text-align:left}details summary{list-style:none;cursor:pointer;text-align:center;font-size:14px;font-weight:700;color:var(--blue);padding:12px 0 4px}
+details summary::-webkit-details-marker{display:none}details summary::after{content:' ▾'}details[open] summary::after{content:' ▴'}
+details[open] .steps{margin-top:10px}
+#mWrap.flat summary{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,7 +75,11 @@ footer{text-align:center;font-size:11.5px;line-height:1.4;color:var(--mute);marg
       <ol class="steps"><li><span class="n">1</span><span>아래쪽 <span class="k">공유 ⬆</span> 버튼을 눌러요</span></li><li><span class="n">2</span><span><span class="k">홈 화면에 추가</span>를 눌러요</span></li><li><span class="n">3</span><span>오른쪽 위 <span class="k">추가</span>를 눌러요</span></li></ol>
       <p class="sub" id="iosOther" hidden>지금은 Safari가 아닌 다른 앱에서 열려 있어요. 메뉴에서 <b>Safari로 열기</b>를 누른 뒤 다시 해 주세요.</p>
     </div>
-    <div id="manual" hidden><ol class="steps" id="mSteps"></ol></div>
+    <div id="already" hidden>
+      <div class="done info" id="alTitle">이미 설치되어 있을 수 있어요</div>
+      <p class="sub" style="font-size:14px;color:var(--ink)">홈 화면이나 바탕화면의 <b>대시보드</b> 아이콘을 눌러 열어 보세요.</p>
+    </div>
+    <div id="manual" hidden><details id="mWrap"><summary>아이콘이 없다면 직접 추가하기</summary><ol class="steps" id="mSteps"></ol></details></div>
     <div id="inapp" hidden><p class="sub" style="margin:0;font-size:14px;color:var(--ink)">카카오톡 등 앱 안에서는 추가할 수 없어요.<br>메뉴에서 <b>다른 브라우저로 열기</b>를 누른 뒤 다시 해 주세요.</p></div>
   </section>
 
@@ -84,22 +95,27 @@ var inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
 var isSam=/SamsungBrowser/.test(ua),isEdge=/Edg\//.test(ua),isAnd=/Android/.test(ua),isMob=isAnd||isIOS;
 var deferred=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
-function manual(){
+function manual(flat){
   var s=[];
   if(isSam)s=['아래쪽 <span class="k">≡</span> 메뉴를 눌러요','<span class="k">현재 페이지 추가</span> → <span class="k">홈 화면</span>을 눌러요'];
   else if(isAnd)s=['오른쪽 위 <span class="k">⋮</span> 메뉴를 눌러요','<span class="k">홈 화면에 추가</span> 또는 <span class="k">앱 설치</span>를 눌러요'];
   else if(isEdge)s=['오른쪽 위 <span class="k">⋯</span> 메뉴를 눌러요','<span class="k">앱</span> → <span class="k">이 사이트를 앱으로 설치</span>를 눌러요'];
   else s=['주소창 오른쪽 끝의 <span class="k">설치 아이콘(모니터에 ⬇)</span>을 눌러요','안 보이면 오른쪽 위 <span class="k">⋮</span> → <span class="k">전송, 저장, 공유</span> → <span class="k">페이지를 앱으로 설치</span>를 눌러요'];
-  $('mSteps').innerHTML=s.map(function(x,i){return '<li><span class="n">'+(i+1)+'</span><span>'+x+'</span></li>'}).join('');$('manual').hidden=false;
+  $('mSteps').innerHTML=s.map(function(x,i){return '<li><span class="n">'+(i+1)+'</span><span>'+x+'</span></li>'}).join('');$('mWrap').classList.toggle('flat',!!flat);$('mWrap').open=!!flat;$('manual').hidden=false;
 }
 if(inApp){$('inapp').hidden=false}
 else if(isIOS){$('ios').hidden=false;if(!/Safari/.test(ua)||/CriOS|FxiOS|EdgiOS/.test(ua))$('iosOther').hidden=false}
 else{
-  var ready=function(){deferred=window._bip;if(deferred){$('auto').hidden=false;$('manual').hidden=true}};ready();window.addEventListener('bipready',ready);
-  setTimeout(function(){if(!deferred)manual()},1500);
+  var ready=function(){deferred=window._bip;if(deferred){$('auto').hidden=false;$('manual').hidden=true;$('already').hidden=true}};ready();window.addEventListener('bipready',ready);
+  var chromeLike=/Chrome|Edg[/]|SamsungBrowser/.test(ua)&&!/Firefox|OPR/.test(ua);
+  var showAlready=function(sure){$('auto').hidden=true;$('already').hidden=false;$('alTitle').textContent=sure?'✓ 이미 설치되어 있어요':'이미 설치되어 있을 수 있어요';manual(false)};
+  /* 설치 여부를 직접 알려주는 브라우저(안드로이드 크롬 등) */
+  if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(l){if(l&&l.length)showAlready(true)}).catch(function(){})}
+  /* 설치 신호가 오지 않으면: 크롬·엣지·삼성은 이미 설치했을 가능성이 큼 */
+  setTimeout(function(){if(deferred||!$('already').hidden)return;if(chromeLike)showAlready(false);else manual(true)},1500);
   $('go').onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(c){if(c.outcome==='accepted'){$('auto').hidden=true;$('done').hidden=false}deferred=null})};
 }
-window.addEventListener('appinstalled',function(){$('auto').hidden=true;$('manual').hidden=true;$('done').hidden=false});
+window.addEventListener('appinstalled',function(){$('auto').hidden=true;$('manual').hidden=true;$('already').hidden=true;$('done').hidden=false});
 </script>
 </body>
 </html>
