@@ -14,6 +14,8 @@
 <script>
 var DASH='https://script.google.com/a/macros/ajou.ac.kr/s/AKfycbzR50F3x-odGVZfTyfenIauyY08c2haqh4HhuJigICBWuNWOVeUL2S5ae9Y0EPvcr78/exec';
 /* 홈 화면 아이콘으로 열었으면 바로 대시보드로 */
+/* 크롬 자체 설치 알림창은 막고, 이 페이지의 버튼으로만 설치 */
+window._bip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._bip=e;window.dispatchEvent(new Event('bipready'))});
 if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||/[?&]app=1/.test(location.search)){location.replace(DASH+'?src=app')}
 </script>
 <style>
@@ -91,7 +93,7 @@ function manual(){
 if(inApp){$('inapp').hidden=false}
 else if(isIOS){$('ios').hidden=false;if(!/Safari/.test(ua)||/CriOS|FxiOS|EdgiOS/.test(ua))$('iosOther').hidden=false}
 else{
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('auto').hidden=false;$('manual').hidden=true});
+  var ready=function(){deferred=window._bip;if(deferred){$('auto').hidden=false;$('manual').hidden=true}};ready();window.addEventListener('bipready',ready);
   setTimeout(function(){if(!deferred)manual()},1500);
   $('go').onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(c){if(c.outcome==='accepted'){$('auto').hidden=true;$('done').hidden=false}deferred=null})};
 }
