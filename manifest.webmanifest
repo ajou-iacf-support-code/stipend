@@ -4,7 +4,7 @@
   "short_name": "대시보드",
   "description": "아주대학교 이공계 연구생활장려금 지원사업 월간 현황",
   "lang": "ko",
-  "start_url": "./install.html?app=1",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",

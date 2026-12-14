@@ -17,7 +17,7 @@ var DASH='https://script.google.com/a/macros/ajou.ac.kr/s/AKfycbzR50F3x-odGVZfTy
 /* 홈 화면 아이콘으로 열었으면 바로 대시보드로 */
 /* 크롬 자체 설치 알림창은 막고, 이 페이지의 버튼으로만 설치 */
 window._bip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._bip=e;window.dispatchEvent(new Event('bipready'))});
-if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||/[?&]app=1/.test(location.search)){location.replace(DASH+'?src=app')}
+if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||/[?&]app=1/.test(location.search)){location.replace('app.html')}
 </script>
 <style>
 :root{--navy:#0b2b5c;--blue:#0058a8;--ink:#1b2340;--mute:#667089;--line:#e3e8f0;--bg:#f3f5f9;--card:#fff;--chip:#f1f4f9;color-scheme:light dark}
